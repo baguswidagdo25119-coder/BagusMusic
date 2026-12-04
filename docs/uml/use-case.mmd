@@ -1,0 +1,45 @@
+%%{init: {'theme': 'base'}}%%
+useCaseDiagram
+  actor Customer as "Customer (Pelanggan)"
+  actor Admin as "Admin"
+  actor Kasir as "Kasir"
+  actor Teknisi as "Teknisi"
+  actor Owner as "Owner"
+
+  package "Sistem BagusMusik" {
+    usecase UC1 as "Registrasi / Login"
+    usecase UC2 as "Scan QR / Lihat Layanan"
+    usecase UC3 as "Booking Servis"
+    usecase UC4 as "Cek Status Servis"
+    usecase UC5 as "Pembayaran DP / Pelunasan"
+    usecase UC6 as "Kelola Work Order"
+    usecase UC7 as "Diagnosis Servis"
+    usecase UC8 as "POS / Transaksi"
+    usecase UC9 = "Kelola Stok Spare Part"
+    usecase UC10 as "Kelola Supplier"
+    usecase UC11 as "Laporan Keuangan"
+    usecase UC12 as "Pengaturan Sistem"
+  }
+
+  Customer --> UC1
+  Customer --> UC2
+  Customer --> UC3
+  Customer --> UC4
+  Customer --> UC5
+
+  Admin --> UC6
+  Admin --> UC3
+  Admin --> UC9
+  Admin --> UC10
+  Admin --> UC8
+
+  Teknisi --> UC6
+  Teknisi --> UC7
+
+  Kasir --> UC8
+  Kasir --> UC5
+  Kasir --> UC3
+
+  Owner --> UC11
+  Owner --> UC12
+  Owner --> UC6

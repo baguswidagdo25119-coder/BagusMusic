@@ -1,0 +1,340 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  KASIR
+  TEKNISI
+  ADMIN
+  OWNER
+}
+
+enum BookingStatus {
+  MENUNGGU
+  DIKONFIRMASI
+  MENUNGGU_PEMBAYARAN
+  DP_DIBAYAR
+  DIJADWALKAN
+  ALAT_DITERIMA
+  DIAGNOSIS
+  MENUNGGU_PERSETUJUAN
+  DALAM_PENGERJAAN
+  SELESAI
+  SIAP_DIAMBIL
+  LUNAS
+  DIBATALKAN
+}
+
+enum ServiceOrderStatus {
+  DRAFT
+  RECEIVED
+  DIAGNOSING
+  WAITING_APPROVAL
+  IN_PROGRESS
+  COMPLETED
+  READY_FOR_PICKUP
+  PAID
+  CLOSED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+  QRIS
+  E_WALLET
+  PAYMENT_GATEWAY
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(CUSTOMER)
+  phone     String?
+  address   String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  serviceOrders ServiceOrder[]
+  auditLogs   AuditLog[]
+  customer    Customer?
+  expenses    Expense[]
+  notifications Notification[]
+}
+
+model RolePermission {
+  id        String   @id @default(cuid())
+  role      Role     @unique
+  permissions String @default("[]") // JSON array of permission codes
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  whatsapp  String
+  email     String?
+  address   String?
+  totalSpent Decimal @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings    Booking[]
+  sales       Sale[]
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  name        String
+  category    String
+  description String?
+  basePrice   Decimal
+  duration    Int      // minutes
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  bookings    Booking[]
+  serviceItems ServiceItem[]
+}
+
+model Booking {
+  id          String   @id @default(cuid())
+  bookingNo   String   @unique
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id])
+  serviceId   String?
+  service     Service? @relation(fields: [serviceId], references: [id])
+  instrument  String
+  brand       String
+  model       String
+  serialNo    String?
+  complaint   String
+  serviceType String
+  photoUrl    String?
+  bookingDate DateTime
+  bookingTime String
+  notes       String?
+  status      BookingStatus @default(MENUNGGU)
+  dpPercent   Int?
+  dpAmount    Decimal?
+  amountPaid  Decimal @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  serviceOrder ServiceOrder?
+  sales        Sale[]
+}
+
+model ServiceOrder {
+  id            String   @id @default(cuid())
+  serviceOrderNo String  @unique
+  bookingId     String   @unique
+  booking       Booking  @relation(fields: [bookingId], references: [id])
+  technicianId  String?
+  technician    User?    @relation(fields: [technicianId], references: [id])
+  instrument    String
+  brand         String
+  model         String
+  serialNo      String?
+  initialCondition String?
+  complaint     String
+  diagnosis     String?
+  status        ServiceOrderStatus @default(DRAFT)
+  serviceCost   Decimal @default(0)
+  estimatedCost Decimal?
+  estimatedFinish DateTime?
+  technicianNotes String?
+  beforePhotoUrl String?
+  afterPhotoUrl String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  serviceItems  ServiceItem[]
+  payments      Payment[]
+  invoice       Invoice?
+  sale          Sale?
+}
+
+model ServiceItem {
+  id             String   @id @default(cuid())
+  serviceOrderId String
+  serviceOrder   ServiceOrder @relation(fields: [serviceOrderId], references: [id])
+  serviceId      String?
+  service        Service? @relation(fields: [serviceId], references: [id])
+  inventoryId    String?
+  inventory      Inventory? @relation(fields: [inventoryId], references: [id])
+  name           String
+  type           String   // "jasa" or "sparepart"
+  quantity       Int      @default(1)
+  unitPrice      Decimal
+  totalPrice     Decimal
+  createdAt      DateTime @default(now())
+}
+
+model Inventory {
+  id          String   @id @default(cuid())
+  name        String
+  category    String
+  supplierId  String?
+  supplier    Supplier? @relation(fields: [supplierId], references: [id])
+  buyPrice    Decimal
+  sellPrice   Decimal
+  stock       Int      @default(0)
+  minStock    Int      @default(5)
+  unit        String   @default("pcs")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  serviceItems ServiceItem[]
+  transactions InventoryTransaction[]
+}
+
+model InventoryTransaction {
+  id          String   @id @default(cuid())
+  inventoryId String
+  inventory   Inventory @relation(fields: [inventoryId], references: [id])
+  type        String   // "IN" or "OUT"
+  quantity    Int
+  reference   String?  // serviceOrderId or purchaseOrderId
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model Supplier {
+  id        String   @id @default(cuid())
+  name      String
+  contact   String?
+  phone     String?
+  email     String?
+  address   String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  inventory   Inventory[]
+}
+
+model Sale {
+  id          String   @id @default(cuid())
+  saleNo      String   @unique
+  customerId  String?
+  customer    Customer? @relation(fields: [customerId], references: [id])
+  bookingId   String?
+  booking     Booking? @relation(fields: [bookingId], references: [id])
+  serviceOrderId String? @unique
+  serviceOrder   ServiceOrder? @relation(fields: [serviceOrderId], references: [id])
+  subtotal    Decimal
+  discount    Decimal @default(0)
+  dp          Decimal @default(0)
+  total       Decimal
+  amountPaid  Decimal @default(0)
+  status      String   @default("UNPAID") // UNPAID, PARTIAL, PAID
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  saleItems   SaleItem[]
+  payments    Payment[]
+  invoice     Invoice?
+}
+
+model SaleItem {
+  id          String   @id @default(cuid())
+  saleId      String
+  sale        Sale     @relation(fields: [saleId], references: [id])
+  name        String
+  type        String   // "jasa" or "sparepart"
+  quantity    Int      @default(1)
+  unitPrice   Decimal
+  totalPrice  Decimal
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  saleId      String
+  sale        Sale     @relation(fields: [saleId], references: [id])
+  serviceOrderId String?
+  serviceOrder ServiceOrder? @relation(fields: [serviceOrderId], references: [id])
+  method      PaymentMethod
+  amount      Decimal
+  status      PaymentStatus @default(PENDING)
+  reference   String?  // transaction ref from gateway
+  paidAt      DateTime?
+  createdAt   DateTime @default(now())
+}
+
+model Invoice {
+  id          String   @id @default(cuid())
+  invoiceNo   String   @unique
+  saleId      String   @unique
+  sale        Sale     @relation(fields: [saleId], references: [id])
+  serviceOrderId String? @unique
+  serviceOrder ServiceOrder? @relation(fields: [serviceOrderId], references: [id])
+  total       Decimal
+  paid        Decimal @default(0)
+  due         Decimal
+  status      String   @default("UNPAID") // UNPAID, PARTIAL, PAID
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  name        String
+  category    String
+  amount      Decimal
+  date        DateTime
+  notes       String?
+  createdAt   DateTime @default(now())
+  createdById String?
+  createdBy   User?    @relation(fields: [createdById], references: [id])
+}
+
+model Settings {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  title     String
+  message   String
+  channel   String   @default("in_app") // email, whatsapp, in_app, push
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  oldValue  String?
+  newValue  String?
+  createdAt DateTime @default(now())
+}

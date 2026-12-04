@@ -1,0 +1,146 @@
+classDiagram
+  class User {
+    +id: String
+    +email: String
+    +password: String
+    +name: String
+    +role: Role
+    +phone: String
+    +address: String
+    +isActive: Boolean
+    +createdAt: DateTime
+    +updatedAt: DateTime
+  }
+  class RolePermission {
+    +id: String
+    +role: Role
+    +permissions: String
+  }
+  class Customer {
+    +id: String
+    +userId: String
+    +name: String
+    +whatsapp: String
+    +email: String
+    +address: String
+    +totalSpent: Decimal
+  }
+  class Service {
+    +id: String
+    +name: String
+    +category: String
+    +description: String
+    +basePrice: Decimal
+    +duration: Int
+    +isActive: Boolean
+  }
+  class Booking {
+    +id: String
+    +bookingNo: String
+    +customerId: String
+    +serviceId: String
+    +instrument: String
+    +brand: String
+    +model: String
+    +serialNo: String
+    +complaint: String
+    +serviceType: String
+    +photoUrl: String
+    +bookingDate: DateTime
+    +bookingTime: String
+    +notes: String
+    +status: BookingStatus
+    +amountPaid: Decimal
+  }
+  class ServiceOrder {
+    +id: String
+    +serviceOrderNo: String
+    +bookingId: String
+    +technicianId: String
+    +status: ServiceOrderStatus
+    +serviceCost: Decimal
+    +estimatedCost: Decimal
+  }
+  class ServiceItem {
+    +id: String
+    +serviceOrderId: String
+    +name: String
+    +type: String
+    +quantity: Int
+    +unitPrice: Decimal
+    +totalPrice: Decimal
+  }
+  class Inventory {
+    +id: String
+    +name: String
+    +category: String
+    +buyPrice: Decimal
+    +sellPrice: Decimal
+    +stock: Int
+    +minStock: Int
+    +unit: String
+  }
+  class Supplier {
+    +id: String
+    +name: String
+    +phone: String
+    +email: String
+    +address: String
+  }
+  class Sale {
+    +id: String
+    +saleNo: String
+    +customerId: String
+    +subtotal: Decimal
+    +discount: Decimal
+    +dp: Decimal
+    +total: Decimal
+    +status: String
+  }
+  class Payment {
+    +id: String
+    +saleId: String
+    +method: PaymentMethod
+    +amount: Decimal
+    +status: PaymentStatus
+  }
+  class Invoice {
+    +id: String
+    +invoiceNo: String
+    +saleId: String
+    +total: Decimal
+    +paid: Decimal
+    +due: Decimal
+    +status: String
+  }
+  class Expense {
+    +id: String
+    +name: String
+    +category: String
+    +amount: Decimal
+    +date: DateTime
+  }
+  class Settings {
+    +id: String
+    +key: String
+    +value: String
+  }
+  class AuditLog {
+    +id: String
+    +userId: String
+    +action: String
+    +entity: String
+    +createdAt: DateTime
+  }
+
+  Customer "1" -- "*" Booking
+  Customer "1" -- "*" Sale
+  Service "1" -- "*" Booking
+  Booking "1" -- "1" ServiceOrder
+  ServiceOrder "1" -- "*" ServiceItem
+  ServiceItem "*" -- "1" Inventory
+  Sale "1" -- "*" Payment
+  Sale "1" -- "1" Invoice
+  Inventory "1" -- "*" Supplier
+  User "1" -- "*" Booking
+  User "1" -- "*" AuditLog

@@ -1,0 +1,30 @@
+graph TD
+    Customer[Customer Device / Browser]
+    PWA[PWA / Web]
+    API[Next.js API Routes]
+    Auth[Authentication & RBAC]
+    Booking[Booking Service]
+    WO[Work Order Service]
+    POS[POS Service]
+    Inv[Inventory Service]
+    Pay[Payment Service]
+    Rep[Reporting Service]
+    DB[(PostgreSQL)]
+    OS[Object Storage]
+
+    Customer --> PWA
+    PWA --> API
+    API --> Auth
+    API --> Booking
+    API --> WO
+    API --> POS
+    API --> Inv
+    API --> Pay
+    API --> Rep
+    Booking --> DB
+    WO --> DB
+    POS --> DB
+    Inv --> DB
+    Pay --> DB
+    Rep --> DB
+    Pay -.-> OS

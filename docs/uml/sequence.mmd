@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant C as Customer
+    participant W as Web/PWA
+    participant A as API
+    participant D as Database
+    participant N as Notification
+
+    C->>W: Isi form booking
+    W->>A: POST /api/bookings
+    A->>D: Simpan booking
+    D-->>A: Nomor booking
+    A-->>W: Kembalikan nomor booking
+    W-->>C: Tampilkan nomor booking
+    A->>N: Notifikasi admin (WA/email)
+    N-->>Admin: Pesan notifikasi

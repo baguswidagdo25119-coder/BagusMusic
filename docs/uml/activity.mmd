@@ -1,0 +1,19 @@
+flowchart TD
+    A[Pelanggan akses website / scan QR] --> B[Lihat katalog layanan]
+    B --> C[Isi form booking bertahap]
+    C --> D[Terima nomor booking]
+    D --> E[Admin menerima booking]
+    E --> F{Booking disetujui?}
+    F -->|Ya| G[Alat diterima di bengkel]
+    F -->|Tidak| H[Booking dibatalkan]
+    G --> I[Buat Work Order SO-####]
+    I --> J[Teknisi melakukan diagnosis]
+    J --> K[Berikan estimasi biaya]
+    K --> L{Customer persetujuan?}
+    L -->|Ya| M[Servis dilakukan + pakai spare part]
+    L -->|Tidak| N[Servis dibatalkan]
+    M --> O[Servis selesai]
+    O --> P[Buat Invoice]
+    P --> Q[Customer pelunasan]
+    Q --> R[Alat siap diambil]
+    R --> S[Laporan keuangan]
