@@ -1,0 +1,19 @@
+graph TD
+    UD[User Device / HP]
+    Browser[Browser / PWA]
+    CDN[CDN / Web Server Vercel]
+    API[Next.js Backend API]
+    DB[(PostgreSQL)]
+    OS[Object Storage]
+    GW[Payment Gateway]
+    WA[WhatsApp Provider]
+    Email[Email Provider]
+
+    UD -->|HTTPS| Browser
+    Browser --> CDN
+    CDN --> API
+    API --> DB
+    API --> OS
+    API --> GW
+    API --> WA
+    API --> Email
